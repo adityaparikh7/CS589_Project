@@ -1,0 +1,23 @@
+Random forest on credit (653 instances), stratified 10-fold CV
+hyperparameters                                accuracy        F1
+ntree=10                                         0.8592    0.8533
+ntree=25                                         0.8593    0.8489
+ntree=50                                         0.8730    0.8647
+ntree=100                                        0.8730    0.8637
+ntree=50, max_depth=5                            0.8699    0.8647
+ntree=50, max_depth=10                           0.8730    0.8643
+ntree=50, min_size_for_split=10                  0.8745    0.8653
+ntree=50, m_features=double                      0.8683    0.8579
+ntree=50, m_features=all                         0.8622    0.8507
+best: ntree=50, min_size_for_split=10  accuracy=0.8745  F1=0.8653
+
+ntree curve (best setting): ntree, acc, acc_std, F1, F1_std
+1, 0.8317, 0.0521, 0.8208, 0.0488
+5, 0.8622, 0.0411, 0.8529, 0.0414
+10, 0.8607, 0.0376, 0.8540, 0.0375
+20, 0.8760, 0.0322, 0.8692, 0.0342
+30, 0.8730, 0.0304, 0.8654, 0.0326
+40, 0.8776, 0.0339, 0.8694, 0.0360
+50, 0.8745, 0.0276, 0.8653, 0.0294
+75, 0.8730, 0.0303, 0.8628, 0.0329
+100, 0.8684, 0.0290, 0.8581, 0.0316
