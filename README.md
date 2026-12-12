@@ -26,7 +26,6 @@ Everyone uses the same folds (fixed seed in `common.py`). Do not change `SEED` o
 ## Conventions
 - At least 6 hyperparameter settings per algorithm per dataset; best = highest F1, ties broken by accuracy.
 - Graphs for the best setting: k-NN metrics vs k; random forest metrics vs number of trees; neural net cost J vs number of training instances.
-- In the report, say whose code produced each result.
 
 ## Owners
 | Algorithm | Owner | Files |
