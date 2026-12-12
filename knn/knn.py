@@ -2,6 +2,9 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from sklearn import datasets
+from pathlib import Path
+
+DATA = Path(__file__).resolve().parent.parent / "data"
 
 
 def normalization(col, m, n):
@@ -115,7 +118,7 @@ def run_experiment(X, y, ds=""):
         
 
 ds1 = "Rice"
-df = pd.read_csv("rice.csv")
+df = pd.read_csv(DATA / "rice.csv")
 Label = df.columns[-1]     
 Positive = None
 Categorical = []
@@ -138,7 +141,7 @@ X = X.to_numpy(dtype=float)
 run_experiment(X, y, ds1)
 
 ds1 = "Credit Approval"
-df = pd.read_csv("credit_approval.csv")
+df = pd.read_csv(DATA / "credit_approval.csv")
 Label = df.columns[-1]     
 Positive = None
 Categorical = []
@@ -161,7 +164,7 @@ X = X.to_numpy(dtype=float)
 run_experiment(X, y, ds1)
 
 ds1 = "Parkinsons"
-df = pd.read_csv("parkinsons.csv")
+df = pd.read_csv(DATA / "parkinsons.csv")
 Label = df.columns[-1]     
 Positive = None
 Categorical = []
