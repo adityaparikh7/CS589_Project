@@ -1,4 +1,4 @@
-"""Random forest experiments. Run: python run_random_forest.py [dataset ...]
+"""Random forest experiments. Run: python rf/run_random_forest.py [dataset ...]
 (datasets: digits parkinsons rice credit; no argument runs all four)
 
 For each dataset: 10-fold CV table for several hyperparameter settings, then
@@ -14,7 +14,6 @@ sys.path.insert(0, ROOT)
 from common import DATASETS, load_dataset, cross_validate
 from random_forest import fit_predict
 
-HERE = os.path.dirname(os.path.abspath(__file__))
 SETTINGS = [
     dict(ntree=10),
     dict(ntree=25),
@@ -57,9 +56,9 @@ def run(name):
         print(f"  ntree={ntree:<4} accuracy={curve[-1][0]:.4f} F1={curve[-1][2]:.4f}", flush=True)
     curve = np.array(curve)
 
-    os.makedirs(os.path.join(HERE, "results"), exist_ok=True)
-    os.makedirs(os.path.join(HERE, "figures"), exist_ok=True)
-    with open(os.path.join(HERE, "results", f"random_forest_{name}.txt"), "w") as f:
+    os.makedirs(os.path.join(ROOT, "results"), exist_ok=True)
+    os.makedirs(os.path.join(ROOT, "figures"), exist_ok=True)
+    with open(os.path.join(ROOT, "results", f"random_forest_{name}.txt"), "w") as f:
         f.write("\n".join(lines) + "\n\nntree curve (best setting): ntree, acc, acc_std, F1, F1_std\n")
         for n, row in zip(NTREE_CURVE, curve):
             f.write(f"{n}, " + ", ".join(f"{v:.4f}" for v in row) + "\n")
@@ -74,7 +73,7 @@ def run(name):
     plt.grid(alpha=0.3)
     plt.legend()
     plt.tight_layout()
-    plt.savefig(os.path.join(HERE, "figures", f"rf_{name}.png"), dpi=150)
+    plt.savefig(os.path.join(ROOT, "figures", f"rf_{name}.png"), dpi=150)
     plt.close()
 
 
