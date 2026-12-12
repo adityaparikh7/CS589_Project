@@ -33,6 +33,6 @@ Everyone uses the same folds (fixed seed in `common.py`). Do not change `SEED` o
 |---|---|---|
 | k-NN | TBD | `knn.py`, `run_knn.py` |
 | Random forest | (you) | `random_forest.py`, `run_random_forest.py`; run `python run_random_forest.py` (tables in `results/`, graphs in `figures/`); checks: `python test_random_forest.py` |
-| Neural network | TBD | `neural_net.py`, `run_neural_net.py` |
+| Neural network | TBD | `nn/neural_net.py`, `nn/run_neural_net.py`; run `python nn/run_neural_net.py` (tables in `results/`, graphs in `figures/`) |
 
 Digits has 10 classes, so tie-breaks and prediction code must not assume classes {0, 1}.
