@@ -1,21 +1,13 @@
+import sys
+from pathlib import Path
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-from sklearn import datasets
-from pathlib import Path
 
-DATA = Path(__file__).resolve().parent.parent / "data"
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+from common import load_dataset, preprocess, stratified_folds, accuracy, f1_score
 
-
-def normalization(col, m, n):
-    diff = n - m
-    diff = np.where(diff == 0, 1, diff)   
-    return (col - m) / diff
- 
-def normalize_data(train, test):
-    m1, m2 = train.min(axis=0), train.max(axis=0)   # training fold only
-    return normalization(train, m1, m2), normalization(test, m1, m2)
- 
 def E_dist(train, k, row, exclude_idx=None):
     diffs = train - row
     dists = np.sqrt((diffs ** 2).sum(axis=1))
@@ -32,33 +24,6 @@ def knn(neighbor_labels):
             return label
 
 
-def stratified_kfold(X, y, k, seed):
-    np.random.seed(seed)
-    folds = [[] for _ in range(k)]
-    for label in np.unique(y):
-        idx = np.where(y == label)[0]
-        np.random.shuffle(idx)
-        for i, j in enumerate(idx):
-            folds[i % k].append(j)
-    return [np.array(fold) for fold in folds]
-
-def accuracy(y_true, y_pred):
-    return np.mean(y_true == y_pred)
-
-def f1_score(y_true, y_pred, n_classes):
-    f1_scores = []
-    for c in range(n_classes):
-        tp = np.sum((y_true == c) & (y_pred == c))
-        fp = np.sum((y_true != c) & (y_pred == c))
-        fn = np.sum((y_true == c) & (y_pred != c))
-        if tp + fp == 0 or tp + fn == 0:
-            f1_scores.append(0.0)
-        else:
-            precision = tp / (tp + fp)
-            recall = tp / (tp + fn)
-            f1_scores.append(2 * precision * recall / (precision + recall))
-    return np.mean(f1_scores)
-
 def predict(x_train, y_train, queries, ks, is_train=False):
     preds = {k: np.empty(len(queries), dtype=int) for k in ks}
     for i, row in enumerate(queries):
@@ -71,24 +36,22 @@ def predict(x_train, y_train, queries, ks, is_train=False):
             preds[k][i] = knn(neighbor_labels[:k])
     return preds
 
-def cross_validate(X, y, ks, normalize=True):
-    n_classes = len(np.unique(y))
+def cross_validate(data, ks):
     out = {k: {"train_acc": [], "train_f1": [], "test_acc": [], "test_f1": []} for k in ks}
-    for test_idx in stratified_kfold(X, y, 10, seed=42):
-        train_idx = np.setdiff1d(np.arange(len(y)), test_idx)
-        x_train, x_test = X[train_idx], X[test_idx]
-        y_train, y_test = y[train_idx], y[test_idx]
-        if normalize:
-            x_train, x_test = normalize_data(x_train, x_test)
+    folds = stratified_folds(data.y)
+    for i, test_idx in enumerate(folds):
+        train_idx = np.concatenate([f for j, f in enumerate(folds) if j != i])
+        x_train, x_test = preprocess(data, train_idx, test_idx)
+        y_train, y_test = data.y[train_idx], data.y[test_idx]
         for split, queries, true in [("train", x_train, y_train), ("test", x_test, y_test)]:
             preds = predict(x_train, y_train, queries, ks, is_train=(split == "train"))
             for k in ks:
                 out[k][split + "_acc"].append(accuracy(true, preds[k]))
-                out[k][split + "_f1"].append(f1_score(true, preds[k], n_classes))
+                out[k][split + "_f1"].append(f1_score(true, preds[k], data.n_classes))
     return out
 
-def run_experiment(X, y, ds=""):
-    results = cross_validate(X, y, ks=list(range(1, 52, 2)), normalize=True)
+def run_experiment(data, ds=""):
+    results = cross_validate(data, ks=list(range(1, 52, 2)))
     rows = []
     arr = [1, 3, 5, 11, 21, 35, 51]
     for k in arr:
@@ -97,7 +60,7 @@ def run_experiment(X, y, ds=""):
                          "F1": np.mean(results[k]["test_f1"])})
     table = pd.DataFrame(rows)
     print(table.to_string(index=False, float_format="%.4f"))
-    table.to_csv(f"{ds}_table.csv", index=False)
+    table.to_csv(ROOT / "results" / f"knn_{ds}_table.csv", index=False)
     
     best_k = int(table.loc[table["F1"].idxmax(), "k"])
     print("best k:", best_k)
@@ -112,81 +75,11 @@ def run_experiment(X, y, ds=""):
         plt.ylabel(title)
         plt.title(f"{ds}: {title}")
         plt.legend()
-        plt.savefig(f"{ds}_{metric}.png", dpi=150)
+        plt.savefig(ROOT / "figures" / f"knn_{ds}_{metric}.png", dpi=150)
         plt.show()
         plt.close()
-        
 
-ds1 = "Rice"
-df = pd.read_csv(DATA / "rice.csv")
-Label = df.columns[-1]     
-Positive = None
-Categorical = []
 
-df = df.drop(columns="name", errors="ignore")
-classes = sorted(df[Label].unique())
-if len(classes) == 2 and Positive is not None:
-    classes = [c for c in classes if c != Positive] + [Positive]
-y = np.array([classes.index(v) for v in df[Label]])
-X = df.drop(columns=Label)
-cat = []
-for c in X.columns:
-    if c in Categorical or not pd.api.types.is_numeric_dtype(X[c]):
-        cat.append(c)
-if len(classes) == 2:
-    print("positive class:", classes[1])
-X = pd.get_dummies(X, columns=cat)
-X = X.to_numpy(dtype=float)
-
-run_experiment(X, y, ds1)
-
-ds1 = "Credit Approval"
-df = pd.read_csv(DATA / "credit_approval.csv")
-Label = df.columns[-1]     
-Positive = None
-Categorical = []
-
-df = df.drop(columns="name", errors="ignore")
-classes = sorted(df[Label].unique())
-if len(classes) == 2 and Positive is not None:
-    classes = [c for c in classes if c != Positive] + [Positive]
-y = np.array([classes.index(v) for v in df[Label]])
-X = df.drop(columns=Label)
-cat = []
-for c in X.columns:
-    if c in Categorical or not pd.api.types.is_numeric_dtype(X[c]):
-        cat.append(c)
-if len(classes) == 2:
-    print("positive class:", classes[1])
-X = pd.get_dummies(X, columns=cat)
-X = X.to_numpy(dtype=float)
-
-run_experiment(X, y, ds1)
-
-ds1 = "Parkinsons"
-df = pd.read_csv(DATA / "parkinsons.csv")
-Label = df.columns[-1]     
-Positive = None
-Categorical = []
-
-df = df.drop(columns="name", errors="ignore")
-classes = sorted(df[Label].unique())
-if len(classes) == 2 and Positive is not None:
-    classes = [c for c in classes if c != Positive] + [Positive]
-y = np.array([classes.index(v) for v in df[Label]])
-X = df.drop(columns=Label)
-cat = []
-for c in X.columns:
-    if c in Categorical or not pd.api.types.is_numeric_dtype(X[c]):
-        cat.append(c)
-if len(classes) == 2:
-    print("positive class:", classes[1])
-X = pd.get_dummies(X, columns=cat)
-X = X.to_numpy(dtype=float)
-
-run_experiment(X, y, ds1)
-
-X, y = datasets.load_digits(return_X_y=True)
-X = X.astype(float)
-
-run_experiment(X, y, "Digits")
+for name, title in [("rice", "Rice"), ("credit", "Credit Approval"),
+                    ("parkinsons", "Parkinsons"), ("digits", "Digits")]:
+    run_experiment(load_dataset(name), title)
