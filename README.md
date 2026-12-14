@@ -30,8 +30,9 @@ Everyone uses the same folds (fixed seed in `common.py`). Do not change `SEED` o
 ## Owners
 | Algorithm | Owner | Files |
 |---|---|---|
-| k-NN | Anshula Aithal | `knn.py`, `run_knn.py` |
-| Random forest | Aditya Parikh | `random_forest.py`, `run_random_forest.py`; run `python run_random_forest.py` (tables in `results/`, graphs in `figures/`); checks: `python test_random_forest.py` |
-| Neural network | Aditya Shah | `nn/neural_net.py`, `nn/run_neural_net.py`; run `python nn/run_neural_net.py` (tables in `results/`, graphs in `figures/`) |
+| k-NN | Anshula Aithal | `knn/knn.py`; run `python knn/knn.py` (there is no `run_knn.py`) |
+| Random forest | Aditya Parikh | `rf/random_forest.py`, `rf/run_random_forest.py`; run `python rf/run_random_forest.py`|
+| Neural network | Aditya Shah | `nn/neural_net.py`, `nn/run_neural_net.py`; run `python nn/run_neural_net.py` |
+Run everything from this folder. Tables go to `results/`, graphs to `figures/`.
 
 Digits has 10 classes, so tie-breaks and prediction code must not assume classes {0, 1}.
