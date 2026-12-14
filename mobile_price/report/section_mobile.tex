@@ -1,0 +1,28 @@
+% ==================================================================
+% Paste this inside the "Extra credit" section, between
+% "Extra credit #1" and "Extra credit #3". It uses \EC and \datasetfig,
+% which are already defined in the report, and expects
+%   tables/hyper_mobile.tex
+%   figures/knn_mobile_acc.png, figures/knn_mobile_f1.png,
+%   figures/rf_mobile.png, figures/nn_mobile.png
+% ==================================================================
+
+\EC{\textbf{Extra credit \#2 (challenging dataset).}} Implemented in \texttt{mobile\_price/} (Aditya Shah): \texttt{prepare\_data.py} converts the data and \texttt{run\_mobile\_price.py} runs the existing $k$-NN, random forest and neural network code on it. We evaluated all three algorithms on \emph{Mobile Price Classification} (Kaggle, \texttt{train.csv}): 2000 phones, 4 price classes (low to very high cost, 500 each), 14 numerical attributes (RAM, battery, screen size, cameras, etc.) and 6 categorical ones (Bluetooth, dual SIM, 3G, 4G, touch screen, WiFi). It therefore has both categorical and numerical attributes and more than two classes. The categorical attributes are one-hot encoded as for Credit, F1 is macro-averaged as for Digits, and the cross-validation and hyperparameter settings are the same as in Section~4.
+
+\begin{table}[H]
+\centering\footnotesize
+\input{tables/hyper_mobile.tex}
+\caption{Mobile Price: 10-fold cross-validation results for every setting tested.}
+\end{table}
+
+\datasetfig{mobile}{accuracy and F1 vs.\ \texttt{ntree}}{test cost $J$ vs.\ instances}
+
+The difficulty is that almost all of the information is in one attribute: RAM has a correlation of 0.917 with the price class, and no other attribute is above 0.21. An algorithm does well only if it can find RAM and ignore the other 19 attributes.
+
+\textbf{$k$-NN} (best $k=35$, accuracy 0.686, F1 0.687). The weakest result in this report. Euclidean distance weights every attribute equally, so phones in the same price class are far apart when they differ in attributes that hardly affect the price. Accuracy rises from 0.500 at $k=1$ to a plateau around $k=35$, since larger neighborhoods average out the irrelevant attributes. Training and test curves stay close, so the problem is the distance, not over-fitting.
+
+\textbf{Random forest} (best \texttt{ntree}=50, \texttt{m\_features}=all, accuracy 0.902, F1 0.902). The number of attributes per split matters most: 0.830 with $\sqrt d$, 0.874 with $2\sqrt d$ and 0.902 with all. With only $\sqrt{26}\approx 5$ random candidates, RAM is missing from most splits, the opposite situation from Digits. A depth limit of 5 is clearly harmful (0.736). The curve is flat from about 30 trees on.
+
+\textbf{Neural network} (best $[8]$, accuracy 0.970, F1 0.970). Clearly the best, because the network learns a large weight for RAM and small weights for the rest. Architecture, $\lambda=0.1$ and $\alpha=0.5$ change little, but $\lambda=1$ drops to 0.804 by shrinking the RAM weight. The cost $J$ falls from 3.04 to 0.20 and was still decreasing slightly when training stopped.
+
+\textbf{Overall.} The gap between algorithms (28 points between the network and $k$-NN) is much larger than on the four required datasets and well above the fold standard deviations (0.012--0.032). As on Credit, $k$-NN is weakest on the dataset with categorical attributes.

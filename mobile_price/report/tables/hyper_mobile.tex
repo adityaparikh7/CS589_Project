@@ -1,0 +1,32 @@
+\begin{tabular}{llcc}
+\toprule
+Algorithm & Setting & Accuracy & F1 \\
+\midrule
+$k$-NN & $k=1$ & 0.5000 & 0.5048 \\
+ & $k=3$ & 0.5525 & 0.5549 \\
+ & $k=5$ & 0.5760 & 0.5780 \\
+ & $k=11$ & 0.6275 & 0.6281 \\
+ & $k=21$ & 0.6650 & 0.6663 \\
+ & $k=35$ & \textbf{0.6855} & \textbf{0.6866} \\
+ & $k=51$ & 0.6835 & 0.6850 \\
+\midrule
+Random forest & \texttt{ntree}=10 & 0.7290 & 0.7271 \\
+ & \texttt{ntree}=25 & 0.7895 & 0.7877 \\
+ & \texttt{ntree}=50 & 0.8295 & 0.8281 \\
+ & \texttt{ntree}=100 & 0.8380 & 0.8366 \\
+ & \texttt{ntree}=50, \texttt{max\_depth}=5 & 0.7355 & 0.7250 \\
+ & \texttt{ntree}=50, \texttt{max\_depth}=10 & 0.8290 & 0.8274 \\
+ & \texttt{ntree}=50, \texttt{min\_size\_for\_split}=10 & 0.8150 & 0.8130 \\
+ & \texttt{ntree}=50, \texttt{m\_features}=double & 0.8740 & 0.8736 \\
+ & \texttt{ntree}=50, \texttt{m\_features}=all & \textbf{0.9020} & \textbf{0.9019} \\
+\midrule
+Neural network & $[8]$ & \textbf{0.9700} & \textbf{0.9700} \\
+ & $[16]$ & 0.9675 & 0.9674 \\
+ & $[32]$ & 0.9665 & 0.9664 \\
+ & $[16,16]$ & 0.9595 & 0.9595 \\
+ & $[32,16]$ & 0.9560 & 0.9560 \\
+ & $[16]$, $\lambda=0.1$ & 0.9650 & 0.9650 \\
+ & $[16]$, $\lambda=1$ & 0.8035 & 0.7924 \\
+ & $[16]$, $\alpha=0.5$ & 0.9625 & 0.9625 \\
+\bottomrule
+\end{tabular}
