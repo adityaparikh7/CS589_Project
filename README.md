@@ -5,8 +5,6 @@ Numpy and matplotlib only. Python 3.
 ## Files
 - `common.py`: loads the 4 datasets, preprocesses (standardize numeric, one-hot categorical, using training-fold statistics), stratified 10-fold CV, accuracy and F1.
 - `data/`: `digits.csv` (the scikit-learn 8x8 digits, exported once), `parkinsons.csv`, `rice.csv`, `credit_approval.csv`.
-- `test_common.py`: sanity checks. Run `python test_common.py`.
-- One algorithm file and one run script per owner (see below).
 
 ## How an algorithm plugs in
 Write a function
