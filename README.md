@@ -36,3 +36,4 @@ Everyone uses the same folds (fixed seed in `common.py`). Do not change `SEED` o
 Run everything from this folder. Tables go to `results/`, graphs to `figures/`.
 
 Digits has 10 classes, so tie-breaks and prediction code must not assume classes {0, 1}.
+ 
