@@ -1,0 +1,23 @@
+Random forest on mobile (2000 instances), stratified 10-fold CV
+hyperparameters                                accuracy        F1
+ntree=10                                         0.7290    0.7271
+ntree=25                                         0.7895    0.7877
+ntree=50                                         0.8295    0.8281
+ntree=100                                        0.8380    0.8366
+ntree=50, max_depth=5                            0.7355    0.7250
+ntree=50, max_depth=10                           0.8290    0.8274
+ntree=50, min_size_for_split=10                  0.8150    0.8130
+ntree=50, m_features=double                      0.8740    0.8736
+ntree=50, m_features=all                         0.9020    0.9019
+best: ntree=50, m_features=all  accuracy=0.9020  F1=0.9019
+
+ntree curve (best setting): ntree, acc, acc_std, F1, F1_std
+1, 0.8185, 0.0344, 0.8190, 0.0336
+5, 0.8630, 0.0243, 0.8629, 0.0246
+10, 0.8845, 0.0271, 0.8844, 0.0271
+20, 0.8905, 0.0234, 0.8903, 0.0235
+30, 0.9010, 0.0227, 0.9008, 0.0227
+40, 0.9025, 0.0237, 0.9022, 0.0236
+50, 0.9020, 0.0235, 0.9019, 0.0234
+75, 0.9015, 0.0236, 0.9014, 0.0234
+100, 0.9010, 0.0223, 0.9008, 0.0221
