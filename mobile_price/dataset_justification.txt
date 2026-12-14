@@ -1,0 +1,43 @@
+Extra credit dataset: Mobile Price Classification
+
+For the extra credit we used the Mobile Price Classification dataset from Kaggle
+(iabhishekofficial/mobile-price-classification, train.csv). It has 2000 phones
+and 20 attributes with no missing values. The goal is to predict the price range
+of a phone from its specs. We only used train.csv since test.csv has no labels.
+
+The assignment says the dataset needs both categorical and numerical attributes
+and more than two classes. This dataset has both:
+
+Categorical attributes (6): blue, dual_sim, four_g, three_g, touch_screen, wifi.
+These are yes/no features (whether the phone has Bluetooth, 4G, etc.), so we
+one-hot encode them.
+
+Numerical attributes (14): battery_power, clock_speed, fc, int_memory, m_dep,
+mobile_wt, n_cores, pc, px_height, px_width, ram, sc_h, sc_w, talk_time.
+These get standardized like the numeric attributes in the other datasets.
+
+Classes (4): price_range is 0 (low cost), 1 (medium), 2 (high) or 3 (very high).
+There are 500 phones in each class. Since it's more than 2 classes we report
+macro-averaged F1, same as for Digits.
+
+We added _cat to the names of the categorical columns so common.py handles them
+the same way it handles Credit Approval. Everything else uses our existing code
+and the same stratified 10-fold CV.
+
+Best results:
+  Neural network (one hidden layer, 8 units):        accuracy 0.9700, F1 0.9700
+  Random forest (50 trees, all features per split):  accuracy 0.9020, F1 0.9019
+  k-NN (k = 35):                                     accuracy 0.6855, F1 0.6866
+
+k-NN did much worse than the other two. Most of the price depends on RAM and
+k-NN gives every attribute the same weight in the distance, so the attributes
+that don't matter much hurt it. The random forest did better when it could look
+at all features at each split (0.90) than with the default sqrt(d) features
+(0.83 with 50 trees), probably because with only a few random features it often
+can't split on RAM. The neural network can learn which attributes matter, and it
+got the best score.
+
+Tables are in results/ and graphs are in figures/ (the files with "mobile" or
+"Mobile Price" in the name). To rerun from the project folder:
+  python mobile_price/prepare_data.py
+  python mobile_price/run_mobile_price.py
