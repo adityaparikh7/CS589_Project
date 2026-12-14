@@ -36,6 +36,11 @@ def predict(x_train, y_train, queries, ks, is_train=False):
             preds[k][i] = knn(neighbor_labels[:k])
     return preds
 
+def fit_predict(X_train, y_train, X_test, n_neighbors=5):
+    """Interface used by the ensemble (and common.cross_validate): labels for X_test.
+    Not called `k`: common.cross_validate already uses `k` for the number of folds."""
+    return predict(X_train, y_train, X_test, [n_neighbors])[n_neighbors]
+
 def cross_validate(data, ks):
     out = {k: {"train_acc": [], "train_f1": [], "test_acc": [], "test_f1": []} for k in ks}
     folds = stratified_folds(data.y)
@@ -80,6 +85,7 @@ def run_experiment(data, ds=""):
         plt.close()
 
 
-for name, title in [("rice", "Rice"), ("credit", "Credit Approval"),
-                    ("parkinsons", "Parkinsons"), ("digits", "Digits")]:
-    run_experiment(load_dataset(name), title)
+if __name__ == "__main__":
+    for name, title in [("rice", "Rice"), ("credit", "Credit Approval"),
+                        ("parkinsons", "Parkinsons"), ("digits", "Digits")]:
+        run_experiment(load_dataset(name), title)
