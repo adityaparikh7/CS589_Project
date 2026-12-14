@@ -1,0 +1,7 @@
+Ensemble on parkinsons (195 instances), stratified 10-fold CV
+members: 3 x k-NN (n_neighbors=1) + 3 x random forest (ntree=50, m_features=double) + 3 x neural network (hidden=[16], alpha=0.5)
+each member trained on its own bootstrap sample; majority vote
+ensemble                                       accuracy        F1
+(see members above)                              0.9284    0.9539
+std over folds: accuracy=0.0580  F1=0.0366
+best: ensemble  accuracy=0.9284  F1=0.9539

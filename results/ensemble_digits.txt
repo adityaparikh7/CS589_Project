@@ -1,0 +1,7 @@
+Ensemble on digits (1797 instances), stratified 10-fold CV
+members: 3 x k-NN (n_neighbors=5) + 3 x random forest (ntree=100) + 3 x neural network (hidden=[16], lmbda=0.1)
+each member trained on its own bootstrap sample; majority vote
+ensemble                                       accuracy        F1
+(see members above)                              0.9833    0.9833
+std over folds: accuracy=0.0089  F1=0.0088
+best: ensemble  accuracy=0.9833  F1=0.9833
